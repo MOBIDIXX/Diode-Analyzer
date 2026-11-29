@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiodeAnalyzer – Analisis Titik Operasi Dioda</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--tx:#17202e;--mut:#5d6b80;--acc:#1f6feb;--bd:#d9e0ea;--ok:#1a7f4b;--bad:#c4302b;--hd:#eef2f8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#18202b;--tx:#e6ebf2;--mut:#93a1b5;--acc:#5b9dff;--bd:#2a3545;--ok:#4cc38a;--bad:#ff7b72;--hd:#1f2937;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#18202b;--tx:#e6ebf2;--mut:#93a1b5;--acc:#5b9dff;--bd:#2a3545;--ok:#4cc38a;--bad:#ff7b72;--hd:#1f2937;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+nav{width:220px;flex:none;background:var(--card);border-right:1px solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:17px;margin:0 8px 2px}nav small{display:block;margin:0 8px 14px;color:var(--mut)}
+nav a{display:block;padding:8px 12px;border-radius:8px;color:var(--tx);text-decoration:none;margin-bottom:2px}
+nav a.on{background:var(--acc);color:#fff}
+main{flex:1;min-width:0;padding:24px;max-width:1100px}
+.pg{display:none}.pg.on{display:block}
+h2{margin:0 0 4px}.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:12px;color:var(--mut);display:block}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer;margin:10px 6px 0 0}
+button.sec{background:var(--hd);color:var(--tx);border:1px solid var(--bd)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th{background:var(--hd)}th:first-child,td:first-child{text-align:left}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:var(--hd);border-radius:10px;padding:10px}.kpi b{display:block;font-size:19px}.kpi span{font-size:12px;color:var(--mut)}
+.eq{background:var(--hd);padding:10px 14px;border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-x:auto;white-space:pre}
+.msg{padding:8px 12px;border-radius:8px;margin-top:10px}.err{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.okm{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.cv{position:relative;height:380px}
+.hero{border-left:4px solid var(--acc)}.hero p{margin:6px 0 0}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.fg>div{background:var(--hd);border-radius:10px;padding:12px}.fg b{display:block;margin-bottom:2px}.fg span{font-size:13px;color:var(--mut)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--bd)}.steps li:last-child{border:0}.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;line-height:28px;font-size:13px;font-weight:600}
+.card h3{margin:0 0 10px;font-size:16px}.card ul{margin:0;padding-left:20px}
+@media(max-width:760px){body{display:block}nav{width:auto;height:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--bd)}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{padding:22px 12px}nav h1{font-size:18px;letter-spacing:-.2px}
+nav a{padding:10px 12px;border-radius:10px;font-weight:500;color:var(--mut);transition:.15s}nav a:hover{background:var(--hd);color:var(--tx)}nav a.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+h2{font-size:28px;letter-spacing:-.5px}.sub{font-size:15px}
+.card{border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.04)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{font-weight:600;font-size:13px;color:var(--tx);margin-bottom:4px}
+.hint{display:block;font-size:12px;color:var(--mut);margin-top:4px;line-height:1.45}
+.grp{grid-column:1/-1;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);font-weight:700;margin-top:6px}
+input,select,textarea{padding:10px 12px;border-radius:10px;transition:.15s}input:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+button{border-radius:10px;font-weight:600;padding:10px 20px;transition:.15s}button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+th{font-weight:600;font-size:12px;color:var(--mut)}tr:nth-child(even) td{background:color-mix(in srgb,var(--hd) 45%,transparent)}
+.l{text-align:left!important}.empty{color:var(--mut);text-align:center;padding:30px}
+.kpi div{border-radius:12px;padding:14px;border:1px solid var(--bd)}.kpi b{font-size:22px;letter-spacing:-.3px}
+.eq{white-space:normal;font-family:"Cambria Math","Times New Roman",serif;font-size:15px;line-height:2;padding:14px 18px}
+.rep{max-width:820px}.rep h4{margin:20px 0 8px;font-size:15px}.rep .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--acc);padding-bottom:10px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+@media print{nav,button,details{display:none}body{display:block}.pg{display:block!important}.card{box-shadow:none}}
+</style></head><body>
+<nav><h1>⚡ DiodeAnalyzer</h1><small>Dicky Bagus Sagita - 2125600131</small>
+<a href="#overview">🏠 Overview</a><a href="#data">🗂️ Data Management</a><a href="#compute">🧮 Numerical Computation</a><a href="#visual">📈 Visualization</a><a href="#eval">✅ Evaluation</a><a href="#interp">🧠 Engineering Interpretation</a><a href="#report">📄 Report</a></nav>
+<main>
+<section class="pg" id="overview"><h2>Overview</h2><p class="sub">Sistem analisis titik operasi (Q-point) dioda dengan Bisection dan Newton–Raphson.</p>
+<div class="card hero"><h3>Tentang sistem</h3><p>DiodeAnalyzer menentukan <b>titik operasi (Q-point)</b> dioda pada rangkaian seri sumber V<sub>S</sub>, resistor R, dan dioda, yaitu pasangan tegangan V<sub>D</sub> dan arus I<sub>D</sub> yang memenuhi karakteristik dioda sekaligus hukum tegangan Kirchhoff. Karena persamaan dioda eksponensial, titik ini dicari secara numerik dengan metode <b>Bisection</b> dan <b>Newton–Raphson</b> (ditulis sendiri, bukan solver siap pakai), lalu hasilnya divisualisasikan dan divalidasi terhadap simulator CircuitLab.</p></div>
+<div class="card"><h3>Fitur per menu</h3><div class="fg">
+<div><b>Data Management</b><span>Pilih atau tambah dioda (I<sub>S</sub>, n) dan muat data I-V hasil ukur.</span></div>
+<div><b>Numerical Computation</b><span>Input rangkaian dan parameter numerik, hasil berupa tabel iterasi, V<sub>D</sub>, I<sub>D</sub>, dan residual.</span></div>
+<div><b>Visualization</b><span>Kurva dioda, garis beban, Q-point, dan grafik konvergensi kedua metode.</span></div>
+<div><b>Evaluation</b><span>Bandingkan dengan hasil CircuitLab: error validasi ε<sub>t</sub> dan residual.</span></div>
+<div><b>Engineering Interpretation</b><span>Analisis otomatis: daya, perbandingan metode, dan keterbatasan model.</span></div>
+<div><b>Report</b><span>Ringkasan laporan yang bisa disalin atau dicetak.</span></div></div></div>
+<div class="card"><h3>Cara pakai</h3><ol class="steps">
+<li><b>Pilih dioda</b> di <i>Data Management</i> (atau tambahkan dioda kustom). Nilai I<sub>S</sub> dan n otomatis terisi di menu perhitungan.</li>
+<li><b>Isi parameter</b> di <i>Numerical Computation</i>: V<sub>S</sub>, R, batas bawah/atas (kosongkan batas atas untuk memakai V<sub>S</sub>), tebakan awal, toleransi ε<sub>a</sub>, dan maksimum iterasi, lalu klik <b>Hitung</b>.</li>
+<li><b>Baca hasil</b>: tabel iterasi, V<sub>D</sub>, I<sub>D</sub>, jumlah iterasi, dan residual f(V<sub>D</sub>) yang harus mendekati nol.</li>
+<li><b>Lihat grafik</b> di <i>Visualization</i>: titik potong kurva dioda dan garis beban adalah Q-point.</li>
+<li><b>Validasi</b>: jalankan rangkaian yang sama di CircuitLab, masukkan V<sub>D</sub> dan I<sub>D</sub> (mA) di <i>Evaluation</i>, lalu klik Hitung error.</li>
+<li><b>Tarik kesimpulan</b> di <i>Engineering Interpretation</i> dan salin laporan dari menu <i>Report</i>.</li></ol></div>
+<div class="card"><h3>Dasar teori</h3>
+<div class="eq"><b>Dioda (Shockley):</b> I<sub>D</sub> = I<sub>S</sub> (e<sup>V<sub>D</sub>/(n·V<sub>T</sub>)</sup> − 1)<br>
+<b>Garis beban (KVL):</b> I<sub>D</sub> = (V<sub>S</sub> − V<sub>D</sub>) / R<br>
+<b>Fungsi objektif:</b> f(V<sub>D</sub>) = I<sub>S</sub> (e<sup>V<sub>D</sub>/(n·V<sub>T</sub>)</sup> − 1) − (V<sub>S</sub> − V<sub>D</sub>) / R = 0<br>
+<b>Turunan:</b> f′(V<sub>D</sub>) = (I<sub>S</sub>/(n·V<sub>T</sub>)) e<sup>V<sub>D</sub>/(n·V<sub>T</sub>)</sup> + 1/R<br>
+<b>Bisection:</b> V<sub>r</sub> = (V<sub>l</sub> + V<sub>u</sub>) / 2, syarat f(V<sub>l</sub>)·f(V<sub>u</sub>) &lt; 0<br>
+<b>Newton–Raphson:</b> V<sub>k+1</sub> = V<sub>k</sub> − f(V<sub>k</sub>) / f′(V<sub>k</sub>)<br>
+<b>Error iterasi:</b> ε<sub>a</sub> = |V<sub>baru</sub> − V<sub>lama</sub>| / |V<sub>baru</sub>| × 100%</div></div>
+<div class="card"><h3>Catatan penggunaan</h3><ul><li>Bisection memerlukan bracket yang valid, yaitu f(a) dan f(b) berbeda tanda; Newton–Raphson memerlukan tebakan awal yang wajar (sekitar 0,6–0,7 V untuk dioda silikon).</li><li>Model yang dipakai adalah dioda Shockley ideal tanpa resistansi seri dan efek suhu, sehingga hasilnya dapat sedikit berbeda dari simulator.</li><li>Parameter bawaan bersifat tipikal; cocokkan dengan datasheet atau model CircuitLab yang kamu pakai.</li></ul></div></section>
+
+<section class="pg" id="data"><h2>Data Management</h2><p class="sub">Parameter dioda dan data I-V hasil ukur (opsional).</p>
+<div class="card" id="gl1"></div>
+<div class="card"><div class="tw"><table id="dtab"></table></div>
+<p style="color:var(--mut);font-size:13px">Parameter bersifat tipikal (model SPICE/pendekatan); verifikasi dengan datasheet atau data pengukuran. Data ini berlabel <b>simulasi/datasheet</b>, bukan hasil ukur.</p>
+<div class="grid"><div><label>Nama dioda</label><input id="cn" value="Kustom"><small class="hint">Bebas, hanya sebagai label.</small></div><div><label>Arus saturasi I<sub>S</sub> (A)</label><input id="cis" value="1e-12"><small class="hint">Lihat datasheet atau model SPICE.</small></div><div><label>Faktor idealitas n</label><input id="cnn" value="1.5"><small class="hint">Biasanya 1–2.</small></div></div><button id="addd">Tambah &amp; pakai</button></div>
+<div class="card"><b>Data I-V hasil ukur (opsional)</b><p class="sub">Format per baris: <code>V,I_mA</code>. Akan ditampilkan sebagai titik di grafik.</p>
+<input type="file" id="fcsv" accept=".csv,.txt"><textarea id="mtxt" rows="5" placeholder="0.60,0.5&#10;0.65,2.1&#10;0.70,8.5" style="margin-top:8px"></textarea><button id="mapp">Terapkan data ukur</button><span id="mst"></span></div></section>
+
+<section class="pg" id="compute"><h2>Numerical Computation</h2><p class="sub">Dioda aktif: <b id="cd"></b></p>
+<div class="card"><div class="grid">
+<div class="grp">Rangkaian</div><div><label>Tegangan sumber V<sub>S</sub> (V)</label><input id="vs" value="5"><small class="hint">Tegangan DC sumber.</small></div><div><label>Resistor R (Ω)</label><input id="r" value="1000"><small class="hint">Resistor seri pembatas arus.</small></div><div class="grp">Dioda</div><div><label>Arus saturasi I<sub>S</sub> (A)</label><input id="is"><small class="hint">Terisi otomatis dari dioda yang dipilih di Data Management.</small></div><div><label>Faktor idealitas n</label><input id="n"><small class="hint">Seberapa mendekati dioda ideal (1–2). n = 1 berarti ideal.</small></div><div><label>Tegangan termal V<sub>T</sub> (V)</label><input id="vt" value="0.02585"><small class="hint">V<sub>T</sub> = kT/q, sekitar 0,02585 V pada suhu 27 °C.</small></div><div class="grp">Parameter numerik</div><div><label>Batas bawah a (V)</label><input id="a" value="0"><small class="hint">Batas bawah tebakan V<sub>D</sub> untuk Bisection, biasanya 0.</small></div><div><label>Batas atas b (V)</label><input id="b"><small class="hint">Batas atas untuk Bisection. Kosong berarti V<sub>S</sub>.</small></div><div><label>Tebakan awal x₀ (V)</label><input id="x0" value="0.6"><small class="hint">Titik mulai Newton–Raphson. Dioda silikon: 0,6–0,7 V.</small></div><div><label>Toleransi ε<sub>a</sub> (%)</label><input id="tol" value="0.0001"><small class="hint">Iterasi berhenti jika error iterasi lebih kecil dari ini.</small></div><div><label>Maks. iterasi</label><input id="mx" value="100"><small class="hint">Batas pengaman agar tidak berulang tanpa henti.</small></div></div>
+<button id="go">Hitung</button><button class="sec" id="rst">Reset</button><div id="cmsg"></div></div>
+<div id="cres"></div></section>
+
+<section class="pg" id="visual"><h2>Visualization</h2><p class="sub">Kurva dioda, garis beban, dan Q-point.</p>
+<div class="card"><div class="cv"><canvas id="c1"></canvas></div></div>
+<div class="card"><b>Konvergensi: error iterasi ε<sub>a</sub> (%) terhadap iterasi</b><div class="cv"><canvas id="c2"></canvas></div></div><div id="vmsg"></div></section>
+
+<section class="pg" id="eval"><h2>Evaluation</h2><p class="sub">Validasi terhadap simulator (CircuitLab/Proteus/SPICE).</p>
+<div class="card"><div class="grid"><div><label>V<sub>D</sub> referensi (V)</label><input id="rv"><small class="hint">Tegangan dioda dari DC solver CircuitLab.</small></div><div><label>I<sub>D</sub> referensi (mA)</label><input id="ri"><small class="hint">Arus dioda dari simulator, dalam mA.</small></div></div><button id="ev">Hitung error</button><div id="emsg"></div><div class="tw" id="etab"></div></div></section>
+
+<section class="pg" id="interp"><h2>Engineering Interpretation</h2><p class="sub">Dibuat otomatis dari hasil perhitungan terakhir.</p><div id="itx"></div></section>
+
+<section class="pg" id="report"><h2>Report</h2><p class="sub">Ringkasan laporan; salin teks atau cetak.</p>
+<div class="card rep" id="rdoc"></div><div class="card"><button id="cp" style="margin-top:0">Salin teks laporan</button><button class="sec" id="pr" style="margin-top:0">Cetak / simpan PDF</button><span id="rst2"></span><details style="margin-top:12px"><summary>Lihat teks polos</summary><textarea id="rtx" rows="12" readonly style="margin-top:8px"></textarea></details></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const E=x=>Math.exp(Math.min(x,700));
+const DB=[{k:'1N4148',Is:2.52e-9,n:1.752,d:'Sinyal kecil, switching'},{k:'1N4007',Is:7.69e-8,n:1.45,d:'Penyearah 1 A'},{k:'1N5819 (Schottky)',Is:3.17e-5,n:1.373,d:'Schottky, Vf rendah'},{k:'LED merah',Is:1e-18,n:2,d:'Pendekatan, Vf ≈ 1,8 V'}];
+let cur=DB[0],R=null,meas=[],ref=null,ch1=null,ch2=null;
+const fmt=(x,d=6)=>x==null||!isFinite(x)?'–':(x!==0&&(Math.abs(x)<1e-4||Math.abs(x)>1e6)?x.toExponential(4):String(+x.toFixed(d)));
+const num=id=>parseFloat($(id).value.replace(',','.'));
+function renderDB(){$('dtab').innerHTML='<tr><th>Dioda</th><th>I<sub>S</sub> (A)</th><th>n (faktor idealitas)</th><th>Keterangan</th><th></th></tr>'+DB.map((x,i)=>`<tr><td>${x.k}${x===cur?' ✔':''}</td><td>${x.Is.toExponential(3)}</td><td>${x.n}</td><td style="text-align:left">${x.d}</td><td><button class="sec" style="margin:0" data-i="${i}">Pakai</button></td></tr>`).join('');
+ $('dtab').querySelectorAll('button').forEach(b=>b.onclick=()=>use(DB[b.dataset.i]));}
+function use(d){cur=d;$('is').value=d.Is;$('n').value=d.n;$('cd').innerHTML=`${d.k} (I<sub>S</sub> = ${d.Is.toExponential(2)} A, n = ${d.n})`;renderDB();}
+$('addd').onclick=()=>{const Is=parseFloat($('cis').value),n=parseFloat($('cnn').value);if(!(Is>0&&n>0))return;const d={k:$('cn').value||'Kustom',Is,n,d:'Input pengguna'};DB.push(d);use(d);};
+function parseM(t){return t.split(/\n/).map(l=>l.trim().split(/[,;\t ]+/).map(parseFloat)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])).map(p=>({x:p[0],y:p[1]}));}
+$('fcsv').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('mtxt').value=r.result;$('mapp').click()};r.readAsText(f)};
+$('mapp').onclick=()=>{meas=parseM($('mtxt').value);$('mst').textContent=` ${meas.length} titik dimuat`;};
+
+function getP(){const p={Vs:num('vs'),R:num('r'),Is:num('is'),n:num('n'),VT:num('vt'),a:num('a'),b:isNaN(num('b'))?num('vs'):num('b'),x0:num('x0'),tol:num('tol'),mx:Math.round(num('mx'))};
+ if(Object.values(p).some(v=>!isFinite(v)))throw'Semua input harus berupa angka.';
+ if(p.Vs<=0||p.R<=0||p.Is<=0||p.n<=0||p.VT<=0)throw'Tegangan sumber, R, arus saturasi, n, dan tegangan termal harus lebih besar dari 0.';
+ if(p.tol<=0||p.mx<1||p.mx>10000)throw'Toleransi harus > 0 dan maks. iterasi 1–10000.';
+ if(p.a>=p.b)throw'Batas bawah harus lebih kecil dari batas atas.';return p;}
+const mk=p=>{const nv=p.n*p.VT;return{f:v=>p.Is*(E(v/nv)-1)-(p.Vs-v)/p.R,df:v=>p.Is/nv*E(v/nv)+1/p.R,nv}};
+function bisect(f,a,b,tol,mx){if(!(f(a)*f(b)<0))throw`Akar tidak terkurung: f(a)=${fmt(f(a))}, f(b)=${fmt(f(b))} (harus berbeda tanda).`;
+ const rows=[];let xr=a,old=null,ok=false;
+ for(let i=1;i<=mx;i++){xr=(a+b)/2;const fx=f(xr),ea=old==null?null:Math.abs((xr-old)/(xr||1e-12))*100;rows.push({i,a,b,xr,fx,ea});
+  if(fx===0||(ea!=null&&ea<tol)){ok=true;break}if(f(a)*fx<0)b=xr;else a=xr;old=xr}
+ return{root:xr,rows,ok}}
+function newton(f,df,x,tol,mx){const rows=[];let ok=false;
+ for(let i=1;i<=mx;i++){const d=df(x),fx=f(x);if(!isFinite(d)||Math.abs(d)<1e-15)throw`Turunan terlalu kecil di iterasi ${i} (f’≈0).`;
+  const xn=x-fx/d;if(!isFinite(xn))throw`Iterasi divergen pada iterasi ${i}.`;const ea=Math.abs((xn-x)/(xn||1e-12))*100;rows.push({i,x,fx,d,xn,ea});x=xn;if(ea<tol){ok=true;break}}
+ return{root:x,rows,ok}}
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${typeof c==='number'?fmt(c):(c??'–')}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function kpi(t,m,p,f){const Id=(p.Vs-m.root)/p.R;return`<div class="card"><b>${t}</b><div class="kpi"><div><b>${fmt(m.root,6)} V</b><span>V<sub>D</sub> (Q-point)</span></div><div><b>${fmt(Id*1e3,5)} mA</b><span>I<sub>D</sub> = (V<sub>S</sub> − V<sub>D</sub>)/R</span></div><div><b>${m.rows.length}</b><span>iterasi</span></div><div><b>${fmt(f(m.root))}</b><span>residual f(V<sub>D</sub>)</span></div></div>
+ <div class="msg ${m.ok?'okm':'err'}">${m.ok?'Konvergen: error iterasi sudah di bawah toleransi.':'Belum konvergen dalam batas iterasi maksimum.'}</div>`}
+$('go').onclick=()=>{$('cmsg').innerHTML='';$('cres').innerHTML='';R=null;let p;
+ try{p=getP()}catch(e){$('cmsg').innerHTML=`<div class="msg err">${e}</div>`;return}
+ const{f,df}=mk(p);const o={p,f,df},errs=[];
+ try{o.B=bisect(f,p.a,p.b,p.tol,p.mx)}catch(e){errs.push('Bisection: '+e)}
+ try{o.N=newton(f,df,p.x0,p.tol,p.mx)}catch(e){errs.push('Newton–Raphson: '+e)}
+ if(errs.length)$('cmsg').innerHTML=errs.map(e=>`<div class="msg err">${e}</div>`).join('');
+ let h='';
+ if(o.B)h+=kpi('Bisection',o.B,p,f)+tbl(['Iter','V<sub>l</sub>','V<sub>u</sub>','V<sub>r</sub>','f(V<sub>r</sub>)','ε<sub>a</sub> (%)'],o.B.rows.map(r=>[r.i,r.a,r.b,r.xr,r.fx,r.ea]))+'</div>';
+ if(o.N)h+=kpi('Newton–Raphson',o.N,p,f)+tbl(['Iter','V<sub>k</sub>','f(V<sub>k</sub>)','f′(V<sub>k</sub>)','V<sub>k+1</sub>','ε<sub>a</sub> (%)'],o.N.rows.map(r=>[r.i,r.x,r.fx,r.d,r.xn,r.ea]))+'</div>';
+ $('cres').innerHTML=h;if(o.B||o.N){R=o;refresh()}};
+$('rst').onclick=()=>{['vs','r','vt','a','x0','tol','mx'].forEach((k,i)=>$(k).value=['5','1000','0.02585','0','0.6','0.0001','100'][i]);$('b').value='';use(cur);R=null;$('cres').innerHTML='';$('cmsg').innerHTML=''};
+
+const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#888';
+function draw(){if(!R||typeof Chart==='undefined')return;const{p,f}=R,nv=p.n*p.VT;
+ const q=(R.N||R.B).root,xm=Math.min(p.Vs,Math.max(1,q*1.6)),ym=p.Vs/p.R*1.15,c=col();
+ const cur_=[],N=300;for(let i=0;i<=N;i++){const v=xm*i/N,y=p.Is*(E(v/nv)-1)*1e3;if(y<=ym*1e3)cur_.push({x:v,y})}
+ const ds=[{label:'Kurva dioda',data:cur_,showLine:true,borderColor:'#1f6feb',pointRadius:0,borderWidth:2},
+ {label:'Garis beban',data:[{x:0,y:p.Vs/p.R*1e3},{x:xm,y:Math.max(0,(p.Vs-xm)/p.R*1e3)}],showLine:true,borderDash:[6,4],borderColor:'#e8590c',pointRadius:0,borderWidth:2}];
+ if(R.B)ds.push({label:'Q Bisection',data:[{x:R.B.root,y:(p.Vs-R.B.root)/p.R*1e3}],backgroundColor:'#2f9e44',pointRadius:8});
+ if(R.N)ds.push({label:'Q Newton',data:[{x:R.N.root,y:(p.Vs-R.N.root)/p.R*1e3}],backgroundColor:'#c2255c',pointStyle:'triangle',pointRadius:8});
+ if(meas.length)ds.push({label:'Data ukur',data:meas,backgroundColor:'#845ef7',pointRadius:4});
+ if(ch1)ch1.destroy();
+ ch1=new Chart($('c1'),{type:'scatter',data:{datasets:ds},options:{maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{color:c}}},scales:{x:{type:'linear',min:0,max:xm,title:{display:true,text:'Tegangan dioda (V)',color:c},ticks:{color:c}},y:{min:0,max:ym*1e3,title:{display:true,text:'Arus dioda (mA)',color:c},ticks:{color:c}}}}});
+ const mkd=(m)=>m.rows.filter(r=>r.ea!=null&&r.ea>0).map(r=>({x:r.i,y:r.ea}));const d2=[];
+ if(R.B)d2.push({label:'Bisection',data:mkd(R.B),showLine:true,borderColor:'#2f9e44',backgroundColor:'#2f9e44',pointRadius:3});
+ if(R.N)d2.push({label:'Newton–Raphson',data:mkd(R.N),showLine:true,borderColor:'#c2255c',backgroundColor:'#c2255c',pointRadius:3});
+ if(ch2)ch2.destroy();
+ ch2=new Chart($('c2'),{type:'scatter',data:{datasets:d2},options:{maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{color:c}}},scales:{x:{type:'linear',title:{display:true,text:'Iterasi',color:c},ticks:{color:c}},y:{type:'logarithmic',title:{display:true,text:'Error iterasi εₐ (%)',color:c},ticks:{color:c}}}}});}
+function evalc(){if(!R)return null;const rv=num('rv'),ri=num('ri');if(!isFinite(rv)||!isFinite(ri)||rv===0||ri===0)return null;
+ return[['Bisection',R.B],['Newton–Raphson',R.N]].filter(x=>x[1]).map(([n,m])=>{const Id=(R.p.Vs-m.root)/R.p.R*1e3;return{n,Vd:m.root,Id,eV:Math.abs((rv-m.root)/rv)*100,eI:Math.abs((ri-Id)/ri)*100,res:R.f(m.root)}})}
+$('ev').onclick=()=>{if(!R){$('emsg').innerHTML='<div class="msg err">Jalankan perhitungan dulu.</div>';return}
+ const e=evalc();if(!e){$('emsg').innerHTML='<div class="msg err">Isi tegangan dan arus referensi (angka bukan nol).</div>';return}
+ ref=e;$('emsg').innerHTML='';$('etab').innerHTML=tbl(['Metode','V<sub>D</sub> (V)','ε<sub>t</sub> V<sub>D</sub> (%)','I<sub>D</sub> (mA)','ε<sub>t</sub> I<sub>D</sub> (%)','Residual f(V<sub>D</sub>) (A)'],e.map(x=>[x.n,x.Vd,x.eV,x.Id,x.eI,x.res]));refresh()};
+const GL=`<h3>Arti parameter</h3><div class="fg"><div><b>I<sub>S</sub> – arus saturasi</b><span>Arus bocor kecil dioda (satuan A). Makin besar I<sub>S</sub>, dioda makin mudah menghantar dan V<sub>D</sub> makin rendah. Nilainya dari datasheet atau model SPICE.</span></div><div><b>n – faktor idealitas</b><span>Angka 1–2 yang menyatakan seberapa mendekati dioda ideal. n = 1 ideal; makin besar n, kurva makin landai.</span></div><div><b>V<sub>T</sub> – tegangan termal</b><span>V<sub>T</sub> = kT/q, sekitar 0,02585 V pada suhu 27 °C dan berubah mengikuti suhu.</span></div><div><b>Q-point</b><span>Titik operasi, yaitu pasangan V<sub>D</sub> dan I<sub>D</sub> di perpotongan kurva dioda dan garis beban.</span></div><div><b>ε<sub>a</sub> – error iterasi</b><span>Persentase perubahan nilai antar iterasi. Iterasi berhenti saat ε<sub>a</sub> lebih kecil dari toleransi.</span></div><div><b>Residual f(V<sub>D</sub>)</b><span>Nilai fungsi objektif pada hasil akhir; makin dekat nol berarti makin akurat.</span></div></div>`;
+$('gl1').innerHTML=GL;
+function stats(){const p=R.p,m=R.N||R.B,Id=(p.Vs-m.root)/p.R;return{p,m,Id,Pd:m.root*Id*1e3,Pr:Id*Id*p.R*1e3,Vr:p.Vs-m.root}}
+function interp(){
+ if(!R){$('itx').innerHTML='<div class="card empty">Belum ada hasil. Jalankan perhitungan di menu <a href="#compute">Numerical Computation</a> terlebih dahulu.</div>';return}
+ const{p,m,Id,Pd,Pr,Vr}=stats(),B=R.B,N=R.N;
+ const row=(n,x,need)=>x?`<tr><td>${n}</td><td>${x.rows.length}</td><td>${x.ok?'Ya':'Belum'}</td><td>${fmt(R.f(x.root))}</td><td class="l">${need}</td></tr>`:`<tr><td>${n}</td><td colspan="4" class="l">Gagal dijalankan (lihat pesan di Numerical Computation)</td></tr>`;
+ const cmp=B&&N?`<p>${N.rows.length<B.rows.length?'Newton–Raphson':'Bisection'} lebih cepat pada kasus ini (${N.rows.length} iterasi untuk Newton–Raphson, ${B.rows.length} untuk Bisection). Selisih V<sub>D</sub> kedua metode hanya ${fmt(Math.abs(B.root-N.root),8)} V, sehingga keduanya menuju titik yang sama.</p>`:'';
+ let h=`<div class="kpi"><div><b>${fmt(m.root,4)} V</b><span>Tegangan dioda V<sub>D</sub></span></div><div><b>${fmt(Id*1e3,4)} mA</b><span>Arus rangkaian I<sub>D</sub></span></div><div><b>${fmt(Pd,4)} mW</b><span>Daya di dioda</span></div><div><b>${fmt(Pr,4)} mW</b><span>Daya di resistor</span></div></div>
+ <div class="card"><h3>Apa artinya hasil ini?</h3><p>Pada V<sub>S</sub> = ${p.Vs} V dan R = ${p.R} Ω, dioda ${cur.k} berada di daerah konduksi dengan tegangan sekitar ${fmt(m.root,3)} V. Tegangan dioda hampir tetap walau arus berubah, sehingga sisanya (${fmt(Vr,3)} V) jatuh di resistor dan menentukan besar arus. Pastikan arus dan daya di atas masih di bawah rating komponen.</p></div>
+ <div class="card"><h3>Perbandingan metode</h3><div class="tw"><table><tr><th>Metode</th><th>Iterasi</th><th>Konvergen</th><th>Residual f(V<sub>D</sub>)</th><th>Kebutuhan</th></tr>${row('Bisection',B,'Bracket [a, b] valid, tanpa turunan')}${row('Newton–Raphson',N,'Turunan f′ dan tebakan awal')}</table></div>${cmp}<p>Bisection selalu aman selama akar terkurung, tetapi lambat karena rentang hanya berkurang separuh tiap iterasi. Newton–Raphson sangat cepat di dekat akar, namun bisa lambat atau gagal bila tebakan awal jauh, sebab kurva eksponensial sangat datar di sisi kiri akar. Untuk sistem yang mengutamakan keandalan, pilih Bisection atau gabungan keduanya.</p></div>`;
+ if(ref)h+=`<div class="card"><h3>Validasi terhadap simulator</h3><p>${ref.map(x=>`${x.n}: error V<sub>D</sub> ${fmt(x.eV,4)}%, error I<sub>D</sub> ${fmt(x.eI,4)}%`).join(' • ')}. Selisih kecil wajar karena perbedaan parameter model (I<sub>S</sub>, n, V<sub>T</sub>), resistansi seri, dan suhu.</p></div>`;
+ h+=`<div class="card"><h3>Keterbatasan model</h3><ul><li>Memakai model Shockley ideal, tanpa resistansi seri dan breakdown.</li><li>Efek suhu pada I<sub>S</sub> dan V<sub>T</sub> diabaikan.</li><li>Pada arus besar, V<sub>D</sub> dioda nyata lebih tinggi daripada hasil model.</li></ul></div><div class="card">${GL}</div>`;
+ $('itx').innerHTML=h}
+function report(){
+ if(!R){$('rdoc').innerHTML='<div class="empty">Belum ada hasil. Jalankan perhitungan di menu Numerical Computation terlebih dahulu.</div>';$('rtx').value='';return}
+ const{p,m,Id}=stats(),d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),ms=[['Bisection',R.B],['Newton–Raphson',R.N]].filter(x=>x[1]);
+ const par=[['Dioda',cur.k],['V<sub>S</sub>',p.Vs+' V'],['R',p.R+' Ω'],['I<sub>S</sub>',p.Is.toExponential(3)+' A'],['n (faktor idealitas)',p.n],['V<sub>T</sub>',p.VT+' V'],['Bracket Bisection','['+p.a+', '+p.b+'] V'],['Tebakan awal Newton',p.x0+' V'],['Toleransi ε<sub>a</sub>',p.tol+' %'],['Maks. iterasi',p.mx]];
+ const fast=R.B&&R.N?(R.N.rows.length<R.B.rows.length?'Newton–Raphson':'Bisection'):null;
+ const kes=`Titik operasi dioda ${cur.k} berada pada V<sub>D</sub> ≈ ${fmt(m.root,4)} V dan I<sub>D</sub> ≈ ${fmt(Id*1e3,4)} mA.`+(fast?` ${fast} lebih cepat konvergen (Newton–Raphson ${R.N.rows.length} iterasi, Bisection ${R.B.rows.length} iterasi).`:'')+(ref?` Error validasi terhadap simulator: ${ref.map(x=>x.n+' V<sub>D</sub> '+fmt(x.eV,3)+'%').join(', ')}.`:' Validasi simulator belum diisi di menu Evaluation.');
+ $('rdoc').innerHTML=`<div class="hd"><b style="font-size:19px">Laporan DiodeAnalyzer</b><span class="sub" style="margin:0">${d}</span></div>
+ <h4>1. Parameter</h4><div class="tw"><table>${par.map(r=>`<tr><td>${r[0]}</td><td class="l">${r[1]}</td></tr>`).join('')}</table></div>
+ <h4>2. Hasil perhitungan</h4>${tbl(['Metode','V<sub>D</sub> (V)','I<sub>D</sub> (mA)','Iterasi','Residual f(V<sub>D</sub>)'],ms.map(([n,x])=>[n,x.root,(p.Vs-x.root)/p.R*1e3,x.rows.length,R.f(x.root)]))}
+ <h4>3. Validasi terhadap simulator</h4>${ref?tbl(['Metode','V<sub>D</sub> (V)','ε<sub>t</sub> V<sub>D</sub> (%)','I<sub>D</sub> (mA)','ε<sub>t</sub> I<sub>D</sub> (%)'],ref.map(x=>[x.n,x.Vd,x.eV,x.Id,x.eI])):'<p class="sub">Belum ada data referensi.</p>'}
+ <h4>4. Kesimpulan</h4><p>${kes}</p>`;
+ $('rtx').value=$('rdoc').innerText}
+function refresh(){draw();interp();report()}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rtx').value);$('rst2').textContent=' Tersalin'}catch(e){$('rtx').select();$('rst2').textContent=' Blok teks, tekan Ctrl+C'}};
+$('pr').onclick=()=>{try{window.print()}catch(e){}};
+function route(){const h=(location.hash||'#overview').slice(1);const id=document.getElementById(h)&&document.getElementById(h).classList.contains('pg')?h:'overview';
+ document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+ if(id==='visual')draw();}
+addEventListener('hashchange',route);
+use(DB[0]);$('b').placeholder='kosong = V sumber';interp();report();route();
+</script></body></html>
